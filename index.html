@@ -1,0 +1,754 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#102b46">
+    <meta name="description" content="NEOZY Smart Clinic Management System">
+    <title>NEOZY | Smart Clinic</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">N</div>
+            <div>
+                <h2>NEOZY</h2>
+                <span>Smart Clinic</span>
+            </div>
+            <button class="close-menu" onclick="toggleSidebar()">×</button>
+        </div>
+
+        <div class="sidebar-label">MAIN MENU</div>
+
+        <button class="nav-link active" id="receptionNav"
+                onclick="showScreen('reception')">
+            <span class="nav-icon">▦</span>
+            Reception Desk
+        </button>
+
+        <button class="nav-link" id="doctorNav"
+                onclick="showScreen('doctor')">
+            <span class="nav-icon">✚</span>
+            Doctor Dashboard
+        </button>
+
+        <div class="sidebar-bottom">
+            <div class="session-info">
+                <span class="online-dot"></span>
+                <div>
+                    <strong>NEOZY Clinic</strong>
+                    <small>Demonstration Mode</small>
+                </div>
+            </div>
+            <p class="sidebar-footer">© 2026 NEOZY</p>
+        </div>
+    </aside>
+
+    <!-- MAIN AREA -->
+    <div class="main-area">
+
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="menu-button" onclick="toggleSidebar()">☰</button>
+                <div>
+                    <h3 id="pageTitle">Reception Desk</h3>
+                    <p>Welcome to NEOZY Smart Clinic</p>
+                </div>
+            </div>
+
+            <div class="topbar-right">
+                <span class="demo-label">DEMO MODE</span>
+                <div class="avatar">NZ</div>
+            </div>
+        </header>
+
+        <main class="content">
+
+            <!-- =================================
+                 RECEPTION DASHBOARD
+            ================================== -->
+
+            <section id="reception" class="screen">
+
+                <div class="welcome-section">
+                    <div>
+                        <span class="eyebrow">NEOZY CLINIC MANAGEMENT</span>
+                        <h1>Reception Dashboard</h1>
+                        <p>Register walk-in patients and manage clinic queues.</p>
+                    </div>
+                    <div class="welcome-icon">✚</div>
+                </div>
+
+                <!-- STATISTICS -->
+
+                <div class="stats-grid">
+
+                    <div class="stat-card">
+                        <div class="stat-icon blue">♙</div>
+                        <div>
+                            <p>Total Patients</p>
+                            <h2 id="totalCount">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon orange">◷</div>
+                        <div>
+                            <p>Waiting Patients</p>
+                            <h2 id="waitingCount">0</h2>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <div class="stat-icon green">✓</div>
+                        <div>
+                            <p>Completed Visits</p>
+                            <h2 id="completedCount">0</h2>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- CLINIC SESSIONS -->
+
+                <div class="section-heading">
+                    <div>
+                        <h2>Clinic Sessions</h2>
+                        <p>Select a session to manage its queue.</p>
+                    </div>
+                </div>
+
+                <div class="session-tabs">
+
+                    <button class="session-tab active"
+                            id="morningTab"
+                            onclick="changeSession('Morning')">
+                        <span>☀</span>
+                        <span>
+                            <strong>Morning Session</strong>
+                            <small>10:00 AM – 1:00 PM</small>
+                        </span>
+                    </button>
+
+                    <button class="session-tab"
+                            id="eveningTab"
+                            onclick="changeSession('Evening')">
+                        <span>☾</span>
+                        <span>
+                            <strong>Evening Session</strong>
+                            <small>6:00 PM – 9:00 PM</small>
+                        </span>
+                    </button>
+
+                </div>
+
+                <!-- REGISTRATION + QUEUE -->
+
+                <div class="dashboard-grid">
+
+                    <!-- REGISTRATION FORM -->
+
+                    <div class="panel registration-panel">
+
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-icon">＋</span>
+                                <h2>New Patient Registration</h2>
+                                <p>Register a walk-in patient using the receptionist tablet.</p>
+                            </div>
+                        </div>
+
+                        <form id="patientForm">
+
+                            <div class="form-group">
+                                <label for="name">Patient Name <span>*</span></label>
+                                <input type="text"
+                                       id="name"
+                                       placeholder="Enter full name"
+                                       maxlength="80"
+                                       required>
+                            </div>
+
+                            <div class="form-row">
+
+                                <div class="form-group">
+                                    <label for="phone">Phone Number <span>*</span></label>
+                                    <input type="tel"
+                                           id="phone"
+                                           placeholder="10-digit number"
+                                           pattern="[0-9]{10}"
+                                           maxlength="10"
+                                           required>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="age">Age <span>*</span></label>
+                                    <input type="number"
+                                           id="age"
+                                           placeholder="Age"
+                                           min="1"
+                                           max="120"
+                                           required>
+                                </div>
+
+                            </div>
+
+                            <div class="form-group">
+                                <label for="address">Address (Optional)</label>
+                                <textarea id="address"
+                                          placeholder="Enter address (optional)"
+                                          maxlength="250"></textarea>
+                            </div>
+
+                            <div class="selected-session">
+                                <span>Selected Clinic Session</span>
+                                <strong id="selectedSessionText">
+                                    Morning · 10:00 AM – 1:00 PM
+                                </strong>
+                            </div>
+
+                            <button type="submit" class="primary-btn">
+                                ＋ Register / Save Patient
+                            </button>
+
+                        </form>
+
+                        <!-- TOKEN CONFIRMATION -->
+
+                        <div class="panel token-confirmation hidden"
+                             id="tokenConfirmation">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="eyebrow">REGISTRATION SUCCESSFUL</span>
+                                    <h2>Patient Token Generated</h2>
+                                </div>
+                            </div>
+
+                            <div class="token-display">
+                                <small>NEOZY PATIENT TOKEN</small>
+                                <h1 id="generatedToken">NEOZY-001</h1>
+                                <p>Keep this token for your consultation.</p>
+                            </div>
+
+                            <div class="token-meta">
+
+                                <div>
+                                    <small>Patient Name</small>
+                                    <strong id="tokenPatientName">Aisha Sharma</strong>
+                                </div>
+
+                                <div>
+                                    <small>Registration Date</small>
+                                    <strong id="tokenDate">26 November 2026</strong>
+                                </div>
+
+                                <div>
+                                    <small>Clinic Session</small>
+                                    <strong id="tokenSession">Morning</strong>
+                                </div>
+
+                                <div>
+                                    <small>Doctor</small>
+                                    <strong>Dr. Rahul Mehta</strong>
+                                </div>
+
+                            </div>
+
+                            <p class="success-message">
+                                ✓ Patient registered successfully.
+                            </p>
+
+                        </div>
+
+                        <!-- WHATSAPP CONFIRMATION -->
+
+                        <div class="panel whatsapp-panel hidden"
+                             id="whatsappConfirmation">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="eyebrow">PATIENT NOTIFICATION</span>
+                                    <h2>WhatsApp Confirmation</h2>
+                                </div>
+
+                                <span class="status-badge completed"
+                                      id="whatsappStatus">
+                                    Demo Sent
+                                </span>
+                            </div>
+
+                            <div class="whatsapp-message">
+
+                                <div class="whatsapp-header">
+                                    <span>●</span>
+                                    NEOZY Clinic
+                                </div>
+
+                                <div class="whatsapp-bubble">
+
+                                    Hello <strong id="whatsappPatientName">Aisha Sharma</strong>!
+
+                                    <p>Your appointment has been registered successfully.</p>
+
+                                    <p>Doctor:
+                                        <strong>Dr. Rahul Mehta</strong>
+                                    </p>
+
+                                    <p>Clinic:
+                                        <strong>NEOZY Smart Clinic</strong>
+                                    </p>
+
+                                    <p>Token:
+                                        <strong id="whatsappToken">NEOZY-001</strong>
+                                    </p>
+
+                                    <p>Date:
+                                        <strong id="whatsappDate">26 November 2026</strong>
+                                    </p>
+
+                                    <p>Session:
+                                        <strong id="whatsappSession">10:00 AM – 1:00 PM</strong>
+                                    </p>
+
+                                    <p>Clinic Address:
+                                        <strong>NEOZY Clinic, New Delhi, India</strong>
+                                    </p>
+
+                                    Thank you for choosing NEOZY!
+
+                                </div>
+                            </div>
+
+                            <p class="demo-note">
+                                Demo preview only. No actual WhatsApp message is sent.
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <!-- RECEPTION QUEUE -->
+
+                    <div class="panel queue-panel">
+
+                        <div class="panel-heading queue-heading">
+                            <div>
+                                <h2>Patient Queue</h2>
+                                <p>Current session registrations</p>
+                            </div>
+
+                            <span class="queue-count" id="queueCount">
+                                0 Patients
+                            </span>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Token</th>
+                                        <th>Patient</th>
+                                        <th>Age</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="receptionQueue"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="empty-state hidden" id="emptyQueue">
+                            <div>♙</div>
+                            <h3>No Patients Yet</h3>
+                            <p>New registrations will appear here.</p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- =================================
+                 DOCTOR DASHBOARD
+            ================================== -->
+
+            <section id="doctor" class="screen hidden">
+
+                <div class="welcome-section">
+                    <div>
+                        <span class="eyebrow">NEOZY MEDICAL MANAGEMENT</span>
+                        <h1>Doctor Dashboard</h1>
+                        <p>Review patient information and manage consultations.</p>
+                    </div>
+                    <div class="welcome-icon">⚕</div>
+                </div>
+
+                <!-- SESSION SELECTOR -->
+
+                <div class="doctor-session-bar">
+                    <div>
+                        <h3>Patient Queue</h3>
+                        <p>Select a clinic session and patient.</p>
+                    </div>
+
+                    <select id="doctorSession" onchange="renderDoctor()">
+                        <option value="Morning">Morning Session</option>
+                        <option value="Evening">Evening Session</option>
+                    </select>
+                </div>
+
+                <div class="doctor-layout">
+
+                    <!-- DOCTOR QUEUE -->
+
+                    <div class="panel doctor-queue">
+
+                        <div class="panel-heading">
+                            <div>
+                                <h2>Waiting List</h2>
+                                <p>Patients registered for this session</p>
+                            </div>
+                        </div>
+
+                        <div id="doctorQueue"></div>
+
+                    </div>
+
+                    <!-- PATIENT DETAILS -->
+
+                    <div class="doctor-details-area">
+
+                        <div class="panel patient-details hidden"
+                             id="patientDetails">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="eyebrow">PATIENT PROFILE</span>
+                                    <h2>Patient Information</h2>
+                                </div>
+
+                                <span class="status-badge waiting"
+                                      id="patientStatus">Waiting</span>
+                            </div>
+
+                            <div id="detailsContent"></div>
+
+                            <div class="medical-section">
+                                <h3>Previous Visit History</h3>
+                                <div id="historyContent" class="history-box"></div>
+                            </div>
+
+                            <div class="medical-section">
+                                <h3>Previous Prescriptions</h3>
+                                <div id="prescriptionHistory" class="history-box"></div>
+                            </div>
+
+                            <div class="medical-section">
+                                <h3>Follow-up Details</h3>
+                                <div id="followupContent" class="history-box"></div>
+                            </div>
+
+                        </div>
+
+
+                        <!-- WRITING PAD WORKFLOW -->
+
+                        <div class="panel writing-pad-panel hidden"
+                             id="writingPadPanel">
+
+                            <div class="workflow-heading">
+                                <span class="eyebrow">DIGITAL WRITING WORKFLOW</span>
+                                <h2>Connected Writing Pad</h2>
+                                <p>
+                                    Doctor writes on physical paper while
+                                    the laptop captures the handwriting
+                                    in the NEOZY website.
+                                </p>
+                            </div>
+
+                            <div class="writing-connection" id="writingConnection">
+                                <span class="online-dot"></span>
+                                <strong>Demo Writing Pad Ready</strong>
+                                <span class="status-badge waiting"
+                                      id="padStatus">Ready</span>
+                            </div>
+
+                            <div class="writing-workflow-grid">
+
+                                <!-- PAPER -->
+
+                                <div class="writing-step">
+
+                                    <div class="writing-step-icon">✍</div>
+
+                                    <h3>Doctor's Paper</h3>
+
+                                    <p>
+                                        Doctor writes the prescription
+                                        on physical paper.
+                                    </p>
+
+                                    <div class="paper-preview">
+                                        <div class="paper-lines">
+                                            <strong>NEOZY CLINIC</strong>
+                                            <p>Patient: <span id="paperPatientName">Aisha Sharma</span></p>
+                                            <p>Medicine: ______________</p>
+                                            <p>Dosage: _________________</p>
+                                            <p>Duration: _______________</p>
+                                            <p>Doctor Signature: _______</p>
+                                        </div>
+                                    </div>
+
+                                    <span class="demo-note">
+                                        Illustrative physical paper
+                                    </span>
+
+                                </div>
+
+
+                                <!-- LAPTOP -->
+
+                                <div class="writing-step">
+
+                                    <div class="writing-step-icon">💻</div>
+
+                                    <h3>NEOZY Laptop Capture</h3>
+
+                                    <p>
+                                        Handwriting capture is represented
+                                        on the laptop screen.
+                                    </p>
+
+                                    <div class="capture-preview">
+
+                                        <div class="capture-status">
+                                            <span class="online-dot"></span>
+                                            <span id="captureStatus">Waiting for capture</span>
+                                        </div>
+
+                                        <div class="capture-placeholder"
+                                             id="capturePreview">
+                                            <span>⌁</span>
+                                            <p>Captured handwriting will appear here.</p>
+                                        </div>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="capture-controls">
+
+                                <h3>Writing Pad Controls</h3>
+
+                                <div class="capture-buttons">
+                                    <button type="button"
+                                            class="primary-btn"
+                                            id="startCaptureBtn">
+                                        Start Capture
+                                    </button>
+
+                                    <button type="button"
+                                            class="secondary-btn"
+                                            id="pauseCaptureBtn">
+                                        Pause Capture
+                                    </button>
+
+                                    <button type="button"
+                                            class="secondary-btn"
+                                            id="finishCaptureBtn">
+                                        Finish Capture
+                                    </button>
+                                </div>
+
+                                <p class="demo-note">
+                                    Simulated workflow only. No physical
+                                    writing pad is connected.
+                                </p>
+
+                            </div>
+
+                        </div>
+
+
+                        <!-- CAPTURED PRESCRIPTION DRAFT -->
+
+                        <div class="panel prescription-draft-panel hidden"
+                             id="prescriptionDraftPanel">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="eyebrow">HANDWRITING CAPTURE RESULT</span>
+                                    <h2>Captured Prescription Draft</h2>
+                                    <p>Review and correct before approval.</p>
+                                </div>
+
+                                <span class="status-badge waiting"
+                                      id="draftStatus">
+                                    Draft
+                                </span>
+                            </div>
+
+                            <div class="draft-patient-details">
+
+                                <p>Patient:
+                                    <strong id="draftPatientName">Aisha Sharma</strong>
+                                </p>
+
+                                <p>Doctor:
+                                    <strong>Dr. Rahul Mehta</strong>
+                                </p>
+
+                                <p>Clinic:
+                                    <strong>NEOZY Smart Clinic</strong>
+                                </p>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="capturedPrescription">
+                                    Captured Prescription – Editable Draft
+                                </label>
+
+                                <textarea id="capturedPrescription"
+                                          rows="7"
+                                          placeholder="Captured handwriting will appear here for doctor review."></textarea>
+
+                            </div>
+
+                            <div class="draft-review-note">
+                                <strong>Doctor Review Required</strong>
+                                <p>
+                                    The doctor must verify the captured
+                                    handwriting, correct errors and approve
+                                    the prescription manually.
+                                </p>
+                            </div>
+
+                            <div class="draft-actions">
+
+                                <button type="button"
+                                        class="secondary-btn"
+                                        id="reviewDraftBtn">
+                                    Review Draft
+                                </button>
+
+                                <button type="button"
+                                        class="secondary-btn"
+                                        id="editDraftBtn">
+                                    Edit Draft
+                                </button>
+
+                                <button type="button"
+                                        class="approve-btn"
+                                        id="approveDraftBtn">
+                                    Approve Prescription
+                                </button>
+
+                            </div>
+
+                            <p class="demo-note">
+                                Demo approval only. The doctor must
+                                review the content before approving.
+                            </p>
+
+                        </div>
+
+
+                        <!-- MANUAL MEDICAL RECORD -->
+
+                        <div class="panel medical-entry hidden"
+                             id="medicalEntry">
+
+                            <div class="panel-heading">
+                                <div>
+                                    <span class="eyebrow">DOCTOR ONLY</span>
+                                    <h2>Medical Consultation</h2>
+                                    <p>Enter doctor-reviewed medical information.</p>
+                                </div>
+                            </div>
+
+                            <form id="medicalForm">
+
+                                <div class="form-group">
+                                    <label for="diagnosis">Diagnosis</label>
+                                    <textarea id="diagnosis"
+                                              placeholder="Doctor's diagnosis"
+                                              required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="doctorNotes">Doctor Notes</label>
+                                    <textarea id="doctorNotes"
+                                              placeholder="Consultation notes"
+                                              required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="prescription">Prescription</label>
+                                    <textarea id="prescription"
+                                              placeholder="Doctor-reviewed prescription"
+                                              required></textarea>
+                                </div>
+
+                                <div class="form-group">
+                                    <label for="followupDate">Follow-up Date</label>
+                                    <input type="date" id="followupDate">
+                                </div>
+
+                                <button type="submit" class="primary-btn">
+                                    Save Medical Record
+                                </button>
+
+                            </form>
+
+                        </div>
+
+
+                        <!-- NO PATIENT SELECTED -->
+
+                        <div class="panel no-selection" id="noSelection">
+                            <div class="empty-icon">⚕</div>
+                            <h2>Select a Patient</h2>
+                            <p>
+                                Choose a patient from the queue to view
+                                their profile and medical history.
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+
+            <!-- FOOTER -->
+
+            <footer class="footer">
+                <span>NEOZY</span>
+                <span>Smart Clinic Management Demo · Fictional Data Only</span>
+            </footer>
+
+        </main>
+
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
