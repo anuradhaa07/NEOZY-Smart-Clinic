@@ -8,11 +8,9 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-// Temporary message status storage.
-// Database integration will make this permanent later.
 const whatsappMessageStatuses = new Map();
 
-// Preserve the original request body for Meta signature verification.
+// Preserve raw request body for Meta signature verification.
 app.use(express.json({
     verify: (req, res, buffer) => {
         req.rawBody = Buffer.from(buffer);
@@ -21,7 +19,7 @@ app.use(express.json({
 
 app.use(express.static(__dirname));
 
-// Backend health check
+// Health check
 app.get("/api/health", (req, res) => {
     res.json({
         success: true,
@@ -63,7 +61,6 @@ app.post("/api/whatsapp/send-appointment", async (req, res) => {
 
         if (
             !accessToken ||
-            accessToken === "YOUR_TOKEN_HERE" ||
             !phoneNumberId ||
             !recipient ||
             !apiVersion ||
@@ -77,7 +74,6 @@ app.post("/api/whatsapp/send-appointment", async (req, res) => {
             });
         }
 
-        // Keep sending disabled until Meta approves the template.
         if (process.env.WHATSAPP_TEMPLATE_APPROVED !== "true") {
             return res.status(409).json({
                 success: false,
@@ -106,8 +102,7 @@ app.post("/api/whatsapp/send-appointment", async (req, res) => {
             });
         }
 
-        // Always use the Meta-authorized test recipient.
-        // Never send to the patient's registered phone number.
+        // Always send only to Meta-authorized test recipient.
         const testRecipient = recipient.replace(/[+\s()-]/g, "");
 
         const parameters = details.map(value => ({
@@ -122,17 +117,15 @@ app.post("/api/whatsapp/send-appointment", async (req, res) => {
             type: "template",
             template: {
                 name: templateName,
-                language: {
-                    code: language
-                },
-                components: [
-                    {
-                        type: "body",
-                        parameters
-                    }
-                ]
+                language: { code: language },
+                components: [{
+                    type: "body",
+                    parameters
+                }]
             }
         };
+
+        console.log("WhatsApp appointment request received.");
 
         const response = await fetch(
             `https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`,
@@ -149,7 +142,7 @@ app.post("/api/whatsapp/send-appointment", async (req, res) => {
         const result = await response.json();
 
         if (!response.ok) {
-            console.error("WhatsApp API error:", result);
+            console.error("WhatsApp API error:", result.error?.message);
 
             return res.status(502).json({
                 success: false,
@@ -170,6 +163,8 @@ app.post("/api/whatsapp/send-appointment", async (req, res) => {
             });
         }
 
+        console.log("WhatsApp API accepted message:", messageId || "No ID returned");
+
         return res.status(200).json({
             success: true,
             status: "accepted",
@@ -178,7 +173,7 @@ app.post("/api/whatsapp/send-appointment", async (req, res) => {
         });
 
     } catch (error) {
-        console.error("WhatsApp integration error:", error);
+        console.error("WhatsApp integration error:", error.message);
 
         return res.status(500).json({
             success: false,
@@ -189,7 +184,7 @@ app.post("/api/whatsapp/send-appointment", async (req, res) => {
 });
 
 // ======================================
-// WHATSAPP WEBHOOK VERIFICATION (GET)
+// WEBHOOK VERIFICATION (GET)
 // ======================================
 
 app.get("/api/whatsapp/webhook", (req, res) => {
@@ -209,6 +204,7 @@ app.get("/api/whatsapp/webhook", (req, res) => {
         return res.status(200).send(challenge);
     }
 
+    console.warn("WhatsApp webhook verification failed.");
     return res.sendStatus(403);
 });
 
@@ -245,23 +241,50 @@ function verifyMetaSignature(req) {
 }
 
 // ======================================
-// RECEIVE WHATSAPP STATUS UPDATES (POST)
+// RECEIVE WHATSAPP WEBHOOK EVENTS (POST)
 // ======================================
 
 app.post("/api/whatsapp/webhook", (req, res) => {
     try {
+        console.log("=================================");
+        console.log("NEOZY: WhatsApp webhook POST received.");
+
         if (!verifyMetaSignature(req)) {
-            console.warn("Rejected WhatsApp webhook: invalid signature.");
+            console.warn("Webhook rejected: Invalid Meta signature.");
             return res.sendStatus(401);
         }
 
-        const entries = req.body.entry || [];
+        console.log("Meta signature verified successfully.");
+
+        const body = req.body || {};
+
+        console.log("Webhook object:", body.object || "Unknown");
+
+        const entries = body.entry || [];
+
+        if (entries.length === 0) {
+            console.log("Webhook received with no entries.");
+        }
 
         for (const entry of entries) {
             const changes = entry.changes || [];
 
             for (const change of changes) {
                 const value = change.value || {};
+
+                // Incoming WhatsApp messages
+                const messages = value.messages || [];
+
+                for (const message of messages) {
+                    console.log("Incoming WhatsApp message:", {
+                        from: message.from,
+                        type: message.type,
+                        messageId: message.id,
+                        timestamp: message.timestamp
+                    });
+                }
+
+                // Message delivery status updates
                 const statuses = value.statuses || [];
 
                 for (const item of statuses) {
@@ -294,16 +317,25 @@ app.post("/api/whatsapp/webhook", (req, res) => {
                     );
 
                     console.log(
-                        `WhatsApp message ${messageId}: ${messageStatus}`
+                        `NEOZY WhatsApp STATUS: ${messageStatus.toUpperCase()}`
                     );
+
+                    console.log("Message ID:", messageId);
+
+                    if (item.errors?.length) {
+                        console.error("WhatsApp delivery errors:", item.errors);
+                    }
                 }
             }
         }
 
+        console.log("Webhook event processed successfully.");
+        console.log("=================================");
+
         return res.sendStatus(200);
 
     } catch (error) {
-        console.error("WhatsApp webhook error:", error);
+        console.error("WhatsApp webhook processing error:", error.message);
         return res.sendStatus(500);
     }
 });
