@@ -1,4 +1,4 @@
-
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -71,9 +71,7 @@
 
         <main class="content">
 
-            <!-- =================================
-                 RECEPTION DASHBOARD
-            ================================== -->
+            <!-- RECEPTION DASHBOARD -->
 
             <section id="reception" class="screen">
 
@@ -214,6 +212,25 @@
                                 </strong>
                             </div>
 
+                            <!-- WHATSAPP CONSENT -->
+                            <div class="form-group whatsapp-consent">
+
+                                <label for="whatsappConsent">
+                                    <input type="checkbox"
+                                           id="whatsappConsent">
+
+                                    I consent to receive appointment
+                                    confirmation messages on WhatsApp.
+                                </label>
+
+                                <p class="demo-note">
+                                    Testing mode: Messages will be sent
+                                    only to the Meta-authorized test number,
+                                    not to the patient's registered phone number.
+                                </p>
+
+                            </div>
+
                             <button type="submit" class="primary-btn">
                                 ＋ Register / Save Patient
                             </button>
@@ -279,9 +296,9 @@
                                     <h2>WhatsApp Confirmation</h2>
                                 </div>
 
-                                <span class="status-badge completed"
+                                <span class="status-badge waiting"
                                       id="whatsappStatus">
-                                    Demo Sent
+                                    Not sent
                                 </span>
                             </div>
 
@@ -327,8 +344,9 @@
                                 </div>
                             </div>
 
-                            <p class="demo-note">
-                                Demo preview only. No actual WhatsApp message is sent.
+                            <p class="demo-note" id="whatsappDemoNote">
+                                Test mode: Messages are sent only to the
+                                Meta-authorized test recipient.
                             </p>
 
                         </div>
@@ -377,9 +395,7 @@
             </section>
 
 
-            <!-- =================================
-                 DOCTOR DASHBOARD
-            ================================== -->
+            <!-- DOCTOR DASHBOARD -->
 
             <section id="doctor" class="screen hidden">
 
@@ -752,3 +768,4 @@
 
 </body>
 </html>
+```

@@ -11,6 +11,7 @@ let nextId = 4;
 
 const DOCTOR_NAME = "Dr. Rahul Mehta";
 const CLINIC_NAME = "NEOZY Smart Clinic";
+const CLINIC_ADDRESS = "NEOZY Clinic, New Delhi, India";
 
 let patients = [
     {
@@ -35,7 +36,8 @@ let patients = [
                 details: "Fictional sample prescription."
             }
         ],
-        followup: "5 November 2026"
+        followup: "5 November 2026",
+        whatsappStatus: "Not sent"
     },
     {
         id: 2,
@@ -48,7 +50,8 @@ let patients = [
         status: "Waiting",
         history: [],
         prescriptions: [],
-        followup: "Not scheduled"
+        followup: "Not scheduled",
+        whatsappStatus: "Not sent"
     },
     {
         id: 3,
@@ -61,7 +64,8 @@ let patients = [
         status: "Waiting",
         history: [],
         prescriptions: [],
-        followup: "Not scheduled"
+        followup: "Not scheduled",
+        whatsappStatus: "Not sent"
     }
 ];
 
@@ -115,6 +119,127 @@ function showToast(message) {
     window.toastTimer = setTimeout(() => {
         toast.classList.remove("show");
     }, 2800);
+}
+
+
+/* ==========================================
+   WHATSAPP STATUS DISPLAY
+========================================== */
+
+function updateWhatsAppStatus(patient, status, message) {
+    patient.whatsappStatus = status;
+
+    const statusElement = document.getElementById("whatsappStatus");
+    const noteElement = document.getElementById("whatsappDemoNote");
+
+    // Only update the visible confirmation for the latest registration
+    if (
+        statusElement &&
+        document.getElementById("whatsappPatientName")?.textContent === patient.name
+    ) {
+        statusElement.textContent = status;
+        statusElement.className = "status-badge waiting";
+
+        if (status === "Accepted") {
+            statusElement.className = "status-badge completed";
+        }
+
+        if (noteElement) {
+            noteElement.textContent = message;
+        }
+    }
+}
+
+
+/* ==========================================
+   WHATSAPP CLOUD API INTEGRATION
+========================================== */
+
+async function sendWhatsAppAppointment(patient) {
+
+    updateWhatsAppStatus(
+        patient,
+        "Sending...",
+        "Connecting to the NEOZY backend..."
+    );
+
+    try {
+
+        const response = await fetch("/api/whatsapp/send-appointment", {
+            method: "POST",
+
+            headers: {
+                "Content-Type": "application/json"
+            },
+
+            body: JSON.stringify({
+
+                patientName: patient.name,
+                doctorName: DOCTOR_NAME,
+                clinicName: CLINIC_NAME,
+                date: getTodayDate(),
+                session: `${patient.session} · ${getSessionName(patient.session)}`,
+                tokenNumber: `NEOZY-${String(patient.token).padStart(3, "0")}`,
+                clinicAddress: CLINIC_ADDRESS,
+
+                // Consent must be true to request a message
+                consent: true
+
+                // Patient's registered phone number is deliberately
+                // NOT sent as the WhatsApp recipient.
+                // Backend uses the Meta-authorized test recipient.
+
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.status === "pending_approval") {
+
+            updateWhatsAppStatus(
+                patient,
+                "Pending Approval",
+                "Not sent: Meta template approval is pending. Patient registration is successful."
+            );
+
+            showToast("WhatsApp template is awaiting Meta approval.");
+
+            return;
+        }
+
+        if (result.status === "accepted" && response.ok) {
+
+            updateWhatsAppStatus(
+                patient,
+                "Accepted",
+                "Meta accepted the message request. Delivery confirmation is still awaited."
+            );
+
+            showToast("WhatsApp message request accepted.");
+
+            return;
+        }
+
+        updateWhatsAppStatus(
+            patient,
+            "Failed",
+            result.message || result.error || "WhatsApp message could not be sent."
+        );
+
+        showToast(result.message || "WhatsApp message failed.");
+
+    } catch (error) {
+
+        console.error("WhatsApp request error:", error);
+
+        updateWhatsAppStatus(
+            patient,
+            "Failed",
+            "Could not connect to the NEOZY backend. Patient registration is still successful."
+        );
+
+        showToast("WhatsApp connection failed. Patient is registered.");
+    }
 }
 
 
@@ -242,6 +367,7 @@ function showTokenConfirmation(patient) {
     document.getElementById("generatedToken").textContent = token;
     document.getElementById("tokenPatientName").textContent = patient.name;
     document.getElementById("tokenDate").textContent = getTodayDate();
+
     document.getElementById("tokenSession").textContent =
         `${patient.session} · ${getSessionName(patient.session)}`;
 
@@ -251,10 +377,17 @@ function showTokenConfirmation(patient) {
     document.getElementById("whatsappPatientName").textContent = patient.name;
     document.getElementById("whatsappToken").textContent = token;
     document.getElementById("whatsappDate").textContent = getTodayDate();
+
     document.getElementById("whatsappSession").textContent =
         getSessionName(patient.session);
 
-    document.getElementById("whatsappStatus").textContent = "Demo Preview";
+    const statusElement = document.getElementById("whatsappStatus");
+
+    statusElement.textContent = patient.whatsappStatus || "Not sent";
+    statusElement.className = "status-badge waiting";
+
+    document.getElementById("whatsappDemoNote").textContent =
+        "Test mode: Messages go only to the Meta-authorized test recipient.";
 
     document.getElementById("whatsappConfirmation")
         .classList.remove("hidden");
@@ -276,6 +409,10 @@ document.getElementById("patientForm").addEventListener("submit", function (even
     const address =
         document.getElementById("address").value.trim() ||
         "Not provided";
+
+    // Read consent BEFORE resetting the form
+    const whatsappConsent =
+        document.getElementById("whatsappConsent").checked;
 
     if (!name || !phone || !age) {
         showToast("Please complete all required fields.");
@@ -303,9 +440,13 @@ document.getElementById("patientForm").addEventListener("submit", function (even
         status: "Waiting",
         history: [],
         prescriptions: [],
-        followup: "Not scheduled"
+        followup: "Not scheduled",
+        whatsappStatus: whatsappConsent
+            ? "Sending..."
+            : "Not sent"
     };
 
+    // Registration always happens, regardless of WhatsApp consent
     patients.push(patient);
 
     this.reset();
@@ -313,12 +454,28 @@ document.getElementById("patientForm").addEventListener("submit", function (even
     document.getElementById("selectedSessionText").textContent =
         `${currentSession} · ${getSessionName(currentSession)}`;
 
+    // Show token and notification preview immediately
     showTokenConfirmation(patient);
 
     renderReception();
     renderDoctor();
 
     showToast("Patient registered successfully!");
+
+    // WhatsApp is requested only when consent is checked
+    if (whatsappConsent) {
+
+        sendWhatsAppAppointment(patient);
+
+    } else {
+
+        updateWhatsAppStatus(
+            patient,
+            "Not sent",
+            "WhatsApp message not sent because consent was not provided."
+        );
+
+    }
 });
 
 
